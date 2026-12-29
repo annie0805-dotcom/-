@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172b">
+<title>雙骰子終極大對決</title>
+<style>
+:root{--bg:#10172b;--panel:#1b2540;--panel2:#222f50;--gold:#ffd166;--cyan:#70e1f5;--pink:#ff7eb6;--text:#f5f7ff;--muted:#aab5d0;--green:#7ce7ac}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:ui-rounded,"Noto Sans TC",system-ui,sans-serif;background:radial-gradient(circle at 15% 5%,#293b68 0,transparent 34%),radial-gradient(circle at 90% 80%,#39264f 0,transparent 30%),var(--bg);padding:24px}
+main{width:min(920px,100%);margin:auto}.hero{text-align:center;margin:12px 0 24px}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:.18em;font-size:.8rem}.hero h1{font-size:clamp(2rem,6vw,3.7rem);margin:8px 0;background:linear-gradient(90deg,#fff,var(--gold),var(--pink));color:transparent;background-clip:text}.hero p{color:var(--muted);margin:0}
+.card{background:linear-gradient(145deg,rgba(34,47,80,.96),rgba(23,32,57,.96));border:1px solid #ffffff1c;border-radius:24px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px #0005;margin:16px 0}
+h2{margin:0 0 14px;font-size:1.25rem}.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;color:var(--muted);font-size:.9rem;margin-bottom:7px}input{width:100%;padding:14px 15px;border:1px solid #ffffff25;border-radius:13px;background:#111a30;color:white;font:inherit;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #70e1f522}
+button{border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:850;cursor:pointer;transition:transform .18s,filter .18s,opacity .18s}button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08)}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(100deg,var(--gold),#ffad65);color:#29213a}.secondary{background:#ffffff12;color:var(--text);border:1px solid #ffffff20}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.rules{color:#d6def3;line-height:1.8;margin:0;padding-left:1.3rem}.rules strong{color:var(--gold)}
+.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;text-align:center}.score{background:#111a30;border-radius:18px;padding:16px}.score .who{font-size:.9rem;color:var(--muted)}.score .number{font-size:2.5rem;font-weight:900;color:var(--gold);line-height:1.2}.versus{font-weight:900;color:var(--pink)}
+.progress{display:flex;justify-content:center;gap:9px;margin:18px 0 4px}.pip{width:13px;height:13px;border-radius:50%;background:#ffffff22;border:1px solid #ffffff30}.pip.on{background:var(--gold);box-shadow:0 0 12px #ffd16688}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fighter{text-align:center;background:#111a30;border:1px solid #ffffff12;border-radius:20px;padding:18px 12px}.fighter h3{margin:0 0 12px}.dice{display:flex;justify-content:center;gap:12px;min-height:86px;align-items:center}.die{width:68px;height:68px;border-radius:16px;background:#f8f8ff;color:#202a42;display:grid;place-items:center;font-size:3.4rem;line-height:1;box-shadow:0 7px 0 #aab2c7,0 10px 20px #0004;transition:transform .2s}.die.rolling{animation:roll .55s ease-in-out infinite alternate}.total{font-size:1rem;color:var(--muted);margin-top:15px}.total b{font-size:1.45rem;color:white;margin-left:5px}.tag{display:inline-block;margin-top:8px;color:var(--gold);font-weight:800;min-height:1.4em}
+@keyframes roll{from{transform:rotate(-12deg) translateY(-3px)}to{transform:rotate(12deg) translateY(3px)}}
+.result{text-align:center;min-height:62px;padding:15px;border-radius:16px;background:#ffffff0a;margin-top:16px;font-weight:800;line-height:1.6}.result.win{color:var(--green);background:#7ce7ac12}.result.lose{color:var(--pink);background:#ff7eb612}.result.draw{color:var(--gold)}
+.log{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}.log-entry{background:#111a30;border-radius:12px;padding:10px 13px;color:#dce4f8;font-size:.92rem}.log-entry b{color:var(--gold)}.hidden{display:none!important}.footer{text-align:center;color:#7f8baa;font-size:.8rem;padding:12px}
+@media(max-width:620px){body{padding:13px}.login-grid{grid-template-columns:1fr}.scoreboard{gap:7px}.score{padding:12px 5px}.score .number{font-size:2rem}.arena{gap:9px}.fighter{padding:15px 5px}.die{width:55px;height:55px;font-size:2.8rem;border-radius:13px}.actions button{flex:1}.card{border-radius:19px}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="eyebrow">🎲 ADVENTURE CHALLENGE 🎲</div><h1>雙骰子終極大對決</h1><p>擲出你的好運，成為雙骰子大師！</p></header>
+
+<section class="card" id="loginCard">
+<h2>🧙 冒險者登入</h2>
+<div class="login-grid">
+<div><label for="playerName">你的冒險者名字</label><input id="playerName" maxlength="20" placeholder="輸入名字，例如：小勇者"></div>
+<div><label for="equipment">你的專屬裝備</label><input id="equipment" maxlength="30" placeholder="例如：黃金鍵盤、魔法魔杖"></div>
+</div>
+<div class="actions"><button class="primary" id="startBtn">開始挑戰 ✨</button></div>
+</section>
+
+<section class="card hidden" id="gameCard">
+<h2 id="welcome">⚔️ 冒險者，準備好了嗎？</h2>
+<div class="scoreboard">
+<div class="score"><div class="who">🧑 你</div><div class="number" id="playerScore">0</div></div>
+<div class="versus">VS</div>
+<div class="score"><div class="who">🤖 電腦</div><div class="number" id="computerScore">0</div></div>
+</div>
+<div class="progress" aria-label="先取得三勝"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+<div class="arena">
+<div class="fighter"><h3>🧑 你</h3><div class="dice"><div class="die" id="pDie1">⚀</div><div class="die" id="pDie2">⚀</div></div><div class="total">總點數 <b id="pTotal">—</b></div><div class="tag" id="pTag"></div></div>
+<div class="fighter"><h3>🤖 電腦</h3><div class="dice"><div class="die" id="cDie1">⚀</div><div class="die" id="cDie2">⚀</div></div><div class="total">總點數 <b id="cTotal">—</b></div><div class="tag" id="cTag"></div></div>
+</div>
+<div class="result" id="result" aria-live="polite">按下「擲骰子」開始第一回合！</div>
+<div class="actions"><button class="primary" id="rollBtn">🎲 擲骰子</button><button class="secondary" id="restartBtn">重新開始</button></div>
+</section>
+
+<section class="card"><h2>📜 遊戲規則</h2><ol class="rules"><li>玩家和電腦各擲兩顆六面骰子。</li><li>若只有一方擲出<strong>豹子（兩顆骰子點數相同）</strong>，該方直接獲勝。</li><li>其他情況（包含雙方都擲出豹子）比較兩顆骰子的總點數。</li><li>平手時雙方都不加分；<strong>先獲得 3 勝</strong>的一方就是最終贏家！</li></ol></section>
+
+<section class="card hidden" id="historyCard"><h2>🧾 對戰紀錄</h2><div class="log" id="log"></div></section>
+<div class="footer">祝你手氣滿滿！每一局都是全新的冒險 ✦</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const faces = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+let playerWins=0, computerWins=0, round=1, finished=false, playerName='冒險者', equipment='';
+
+function resetGame(){
+  playerWins=0; computerWins=0; round=1; finished=false;
+  $('playerScore').textContent='0'; $('computerScore').textContent='0';
+  $('pDie1').textContent='⚀'; $('pDie2').textContent='⚀'; $('cDie1').textContent='⚀'; $('cDie2').textContent='⚀';
+  $('pTotal').textContent='—'; $('cTotal').textContent='—'; $('pTag').textContent=''; $('cTag').textContent='';
+  $('result').className='result'; $('result').textContent='按下「擲骰子」開始第一回合！';
+  $('log').innerHTML=''; $('historyCard').classList.add('hidden');
+  $('rollBtn').disabled=false; updatePips();
+}
+function updatePips(){
+  document.querySelectorAll('.pip').forEach((pip,i)=>pip.classList.toggle('on',i<playerWins));
+}
+function dieRoll(){return Math.floor(Math.random()*6)+1}
+function addLog(message){
+  $('historyCard').classList.remove('hidden');
+  const item=document.createElement('div'); item.className='log-entry';
+  item.innerHTML=message; $('log').prepend(item);
+}
+function rollRound(){
+ if(finished)return;
+ $('rollBtn').disabled=true;
+ const diceIds=['pDie1','pDie2','cDie1','cDie2'];
+ diceIds.forEach(id=>$ (id).classList.add('rolling'));
+ $('result').className='result'; $('result').textContent=`第 ${round} 回合：骰子正在滾動…`;
+ setTimeout(()=>{
+  diceIds.forEach(id=>$ (id).classList.remove('rolling'));
+  const p1=dieRoll(),p2=dieRoll(),c1=dieRoll(),c2=dieRoll();
+  const pt=p1+p2,ct=c1+c2,pl=p1===p2,cl=c1===c2;
+  $('pDie1').textContent=faces[p1]; $('pDie2').textContent=faces[p2];
+  $('cDie1').textContent=faces[c1]; $('cDie2').textContent=faces[c2];
+  $('pTotal').textContent=pt; $('cTotal').textContent=ct;
+  $('pTag').textContent=pl?'🐆 豹子！':''; $('cTag').textContent=cl?'🐆 豹子！':'';
+  let message='',kind='draw',winner='平手';
+  if(pl&&!cl){playerWins++;message='🎉 你擲出豹子，直接獲勝！';kind='win';winner='你獲勝';}
+  else if(cl&&!pl){computerWins++;message='💥 電腦擲出豹子，直接獲勝！';kind='lose';winner='電腦獲勝';}
+  else if(pt>ct){playerWins++;message='🎉 你的總點數比較大，這回合你贏了！';kind='win';winner='你獲勝';}
+  else if(ct>pt){computerWins++;message='💥 電腦的總點數比較大，這回合電腦贏了！';kind='lose';winner='電腦獲勝';}
+  else{message='🤝 平手！沒有人得分。';}
+  $('playerScore').textContent=playerWins; $('computerScore').textContent=computerWins; updatePips();
+  $('result').className='result '+kind;
+  $('result').textContent=`第 ${round} 回合｜${message}`;
+  addLog(`<b>第 ${round} 回合</b>　你：${p1} + ${p2} = ${pt}${pl?'（豹子）':''}　｜　電腦：${c1} + ${c2} = ${ct}${cl?'（豹子）':''}<br>${winner}`);
+  round++;
+  if(playerWins===3||computerWins===3){
+   finished=true;
+   $('result').className='result '+(playerWins===3?'win':'lose');
+   $('result').textContent=playerWins===3?`🏆 恭喜 ${playerName} 以 ${playerWins}：${computerWins} 擊敗電腦，成為雙骰子大師！`:`💻 很可惜，電腦以 ${computerWins}：${playerWins} 獲得最終勝利，下次再來挑戰吧！`;
+   $('rollBtn').textContent='🏁 本局已結束'; $('rollBtn').disabled=true;
+   addLog(`<b>🌟 最終結果</b>　${playerWins===3?'玩家':'電腦'}取得 3 勝，遊戲結束！`);
+  }else $('rollBtn').disabled=false;
+ },650);
+}
+$('startBtn').addEventListener('click',()=>{
+ playerName=$('playerName').value.trim()||'冒險者';
+ equipment=$('equipment').value.trim()||'勇氣';
+ $('welcome').textContent=`⚔️ 歡迎勇敢的冒險者【${playerName}】！你已裝備【${equipment}】，準備迎接雙骰挑戰！`;
+ $('loginCard').classList.add('hidden'); $('gameCard').classList.remove('hidden');
+ resetGame(); $('gameCard').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('rollBtn').addEventListener('click',rollRound);
+$('restartBtn').addEventListener('click',()=>{
+ $('rollBtn').textContent='🎲 擲骰子'; resetGame();
+});
+</script>
+</body>
+</html>
